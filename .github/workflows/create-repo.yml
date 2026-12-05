@@ -1,0 +1,20 @@
+name: Create Private Repo for Student
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  create-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create repo and add collaborator
+        env:
+          GH_TOKEN: ${{ secrets.ORG_TOKEN }}
+          STUDENT: ${{ github.event.issue.user.login }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          REPO_NAME="AI-agent-$STUDENT"
+          gh repo create "Higgs-AI-Labs/$REPO_NAME" --private || true
+          gh api -X PUT "/repos/Higgs-AI-Labs/$REPO_NAME/collaborators/$STUDENT" -f permission=push
+          gh issue comment "$ISSUE_NUM" --repo "Higgs-AI-Labs/AI-agents-KIU" --body "გამარჯობა @$STUDENT! თქვენი პირადი რეპოზიტორი მზადაა: https://github.com (დაადასტურეთ მოწვევა და ატვირთეთ პროექტი)."
+          gh issue close "$ISSUE_NUM" --repo "Higgs-AI-Labs/AI-agents-KIU"
